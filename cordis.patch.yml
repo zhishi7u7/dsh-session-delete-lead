@@ -1,0 +1,3 @@
+- insert:
+    - id: session-delete-lead
+      name: dsh-session-delete-lead
