@@ -41,12 +41,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OWNER/REPO.git"
+    "url": "git+https://github.com/zhishi7u7/dsh-session-delete-lead.git"
   },
   "bugs": {
-    "url": "https://github.com/OWNER/REPO/issues"
+    "url": "https://github.com/zhishi7u7/dsh-session-delete-lead/issues"
   },
-  "homepage": "https://github.com/OWNER/REPO#readme",
+  "homepage": "https://github.com/zhishi7u7/dsh-session-delete-lead#readme",
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"

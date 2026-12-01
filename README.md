@@ -60,7 +60,7 @@ chmod +x install-macos.sh
 DSH 插件市场用的就是这种方式，一条命令即可：
 
 ```bash
-dsh plugin --profile desktop add github:OWNER/REPO
+dsh plugin --profile desktop add github:zhishi7u7/dsh-session-delete-lead
 ```
 
 仓库打上 `dsh-plugin` 主题之后，就能在 **设置 → 插件 → 市场** 里搜到。
@@ -198,38 +198,3 @@ DSH 的删除是**两套账**：宿主删文件，客户端删行。客户端只
 这里直接在本机触发它。
 
 ## 开发
-
-```bash
-npm test     # node --test，跑 lib/core.js 的用例
-```
-
-`lib/core.js` 不 import 任何 cordis / DSH 模块，因此可以在没有 DSH 的机器上直接测。
-改动它时先跑测试，再在真机上装一次删一条测试会话。
-
-## 卸载
-
-```bash
-./uninstall.sh            # 从 desktop profile 卸载
-./uninstall.sh web        # 从指定 profile 卸载
-```
-
-卸载不恢复已删除的会话数据。
-
-## 已知限制
-
-- 不能删当前正在看的这条（会被"宿主仍持有句柄"的闸门挡住），请先关掉它的标签页。
-- 依赖 DSH 内部 API（`contextMenus`、`slots`、`sessions`、typert 描述符），
-  升级 DSH 大版本后可能需要跟着改。升级后先右键试一次，能弹确认框即基本正常。
-- 归档集合 / 置顶集合里的悬挂 id：由 `workspaceRegistry.detachSession` 与
-  `bin/cli.js gc` 处理，前者覆盖常规路径，后者用于事后补救。
-- 纯 JS，无原生模块，Apple Silicon / Intel / Windows / Linux 通用。
-
-## 兼容性
-
-- DSH 桌面版（Electron）
-- 插件版本 0.2.0
-- 无运行时依赖（只用 Node 内置 `fs` / `os` / `path`）
-
-## License
-
-MIT

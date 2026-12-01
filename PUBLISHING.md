@@ -7,7 +7,7 @@ DSH 的插件市场（设置 → 插件 → 市场）**没有提交表单**。�
 安装方式相应地是：
 
 ```bash
-dsh plugin --profile web add github:<owner>/<repo>
+dsh plugin --profile web add github:zhishi7u7/dsh-session-delete-lead
 ```
 
 ## 一次性准备
@@ -18,9 +18,9 @@ dsh plugin --profile web add github:<owner>/<repo>
 的"源码"链接会是死链。三处都要改：
 
 ```json
-"repository": { "type": "git", "url": "git+https://github.com/<owner>/<repo>.git" },
-"bugs":       { "url": "https://github.com/<owner>/<repo>/issues" },
-"homepage":   "https://github.com/<owner>/<repo>#readme"
+"repository": { "type": "git", "url": "git+https://github.com/zhishi7u7/dsh-session-delete-lead.git" },
+"bugs":       { "url": "https://github.com/zhishi7u7/dsh-session-delete-lead/issues" },
+"homepage":   "https://github.com/zhishi7u7/dsh-session-delete-lead#readme"
 ```
 
 ### 2. 建仓库并推送
@@ -33,7 +33,7 @@ git add -A
 git commit -m "feat: DSH 侧栏删除对话插件 v0.2.1"
 
 # 先在 GitHub 网页上建一个空仓库（不要勾选 README/LICENSE，否则要先 pull）
-git remote add origin git@github.com:<owner>/<repo>.git
+git remote add origin git@github.com:zhishi7u7/dsh-session-delete-lead.git
 git push -u origin main
 ```
 
@@ -42,7 +42,7 @@ git push -u origin main
 没有这个主题，市场就搜不到。
 
 ```bash
-gh repo edit <owner>/<repo> --add-topic dsh-plugin --add-topic deepseek-harness --add-topic dsh
+gh repo edit zhishi7u7/dsh-session-delete-lead --add-topic dsh-plugin --add-topic deepseek-harness --add-topic dsh
 ```
 
 没有 `gh` 的话，到仓库首页右上角 ⚙️ → Topics 手动添加 `dsh-plugin`。
