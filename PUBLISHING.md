@@ -65,6 +65,20 @@ gh repo edit zhishi7u7/dsh-session-delete-lead --add-topic dsh-plugin --add-topi
 npm publish --access public
 ```
 
+## 投稿到 awesome-dsh-plugin 精选列表
+
+上一步的 `dsh-plugin` topic 只让市场**能扫到**这个仓库。想让条目进
+[awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 列表
+（以及它发布的 `dsh-plugin-catalog` 目录），还要单独提一个 PR。
+
+投稿文件已经准备好，见 [`awesome-submission/`](awesome-submission/)：
+
+- `zhishi7u7__dsh-session-delete-lead.yml` —— 条目本体
+- `README.md` —— 提交流程、预填链接、CI 检查项、评审关注点
+
+一条 PR 只放这一个文件，不改别人的条目，也不手工编辑 README（两个 README 由
+`data/plugins/*.yml` 自动生成）。
+
 ## 常见问题
 
 - **市场里搜不到**：80% 是漏了 `dsh-plugin` topic；其次是目录还没同步。
