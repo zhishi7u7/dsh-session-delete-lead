@@ -1,6 +1,6 @@
 {
   "name": "dsh-session-delete-lead",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "DeepSeek Harness (DSH) 侧栏「删除对话」：真正移除一条会话的日志、投影缓存与登记项，而不是归档。",
   "type": "module",
   "main": "./lib/index.js",
@@ -16,6 +16,7 @@
   "files": [
     "lib",
     "bin",
+    "test",
     "cordis.patch.yml",
     "README.md",
     "LICENSE",

@@ -50,10 +50,10 @@ chmod +x install-macos.sh
 2. 在 profile 的 `package.json` 写入 `dependencies`（`file:` 说明符）与 `dsh.profile.bundles`
 3. 用 DSH 自带的 pnpm 真正执行一次 `install`
 
-> **为什么必须用 `file:` 说明符**：写注册表式版本号会让 pnpm 去 npm 解析；本包虽然已发布，
-> 但 `file:` 指向本地 tarball 可以避开网络与版本漂移，也保证 pnpm 的 prune 认这个目录。
-> 早期版本因为写死了 `"0.1.1"` 且当时尚未发版，pnpm 解析失败 → DSH 回滚 `package.json`
-> 并删掉插件，表现为"装完重启就没"。
+> **为什么必须用 `file:` 说明符**：写注册表式版本号会让 pnpm 去 npm 解析；本包目前
+> **未发布到 npm**（registry 上同名返回 404），`file:` 指向本地 tarball 才能避开 registry
+> 并保证 pnpm 的 prune 认这个目录。早期版本因为写死了 `"0.1.1"` 且当时尚未发版，
+> pnpm 解析失败 → DSH 回滚 `package.json` 并删掉插件，表现为"装完重启就没"。
 
 ### 方式二：直接从仓库安装
 
@@ -66,7 +66,10 @@ dsh plugin --profile desktop add github:zhishi7u7/dsh-session-delete-lead
 仓库打上 `dsh-plugin` 主题之后，就能在 **设置 → 插件 → 市场** 里搜到。
 详见 [PUBLISHING.md](PUBLISHING.md)。
 
-### 方式三：从 npm 安装
+### 方式三：从 npm 安装（暂不可用）
+
+本包**尚未发布到 npm**（`registry.npmjs.org/dsh-session-delete-lead` 返回 404）。
+发布之后这条路径才可用：
 
 ```bash
 cd ~/.dsh/profiles/desktop
@@ -89,7 +92,7 @@ cp lib/*.js "$DEST/lib/"
 
 ```json
 {
-  "dependencies": { "dsh-session-delete-lead": "file:../../plugins/dsh-session-delete-lead-0.2.0.tgz" },
+  "dependencies": { "dsh-session-delete-lead": "file:../../plugins/dsh-session-delete-lead-0.3.0.tgz" },
   "dsh": { "profile": { "bundles": [ "...", "dsh-session-delete-lead" ] } }
 }
 ```
@@ -136,9 +139,15 @@ cp lib/*.js "$DEST/lib/"
 - **先立墓碑再动文件**：删除前先写一条持久记录（`session-delete-tombstones.json`）。
   即使后续步骤被打断，插件下次启动也会按墓碑补删干净。
   中途失败会回滚这条记录，不会留下"没删成却记成已删"。
-- **关闭内存里的会话对象**：宿主自己的删除路径就是 `sessions.get(id)?.close()`
-  + `sessions.delete(id)`，这里照做。不关的话，那个对象会在下一次落盘时把刚删掉的
-  日志原样写回来 —— 这是 0.2.0「删了重启又回来」的根因。
+- **先摘内存再删文件**：宿主持久化 writer 监听 `session/disposed`，收到后调 `close()`，
+  而 `close()` 第一件事是把缓冲区里的数据写盘。所以必须先摘会话（`detachEntered`）、
+  等 writer 关干净（`settleWriter`），再删文件——顺序反了，这次 drain 就会把刚删掉的
+  日志原样重建。0.2.0～0.2.3 一直踩这个坑，0.2.4 才定位到。
+- **摘会话必须走 store 自己的 detach**：`sessions.get(id)?.close()` 和 `sessions.map`
+  在 DSH 的 `SessionStore` 上**都不存在**，可选链静默跳过、`!== null` 判断又放过
+  `undefined`，于是旧代码一路走到 `return true` —— 日志里的 `dropped: true` 是假象。
+  现在用 `store.get(id)` 取 entry 再 `sessions.detachEntered(entry)`，摘完复查，
+  查得到就返回 false，不再谎报成功。
 - **先删正文再动登记**：正文删除失败即中止，不会出现"登记没了、数据还在"。
 - **写 JSON 一律原子**：临时文件 + rename；首次改动前留 `.bak`。
 - **会话 id 先过严格正则**（`session-<uuid>`），不接受任何路径片段。
@@ -179,12 +188,18 @@ dsh-session-delete-lead/
 │   ├── core.js          # 删除引擎（纯 Node，可单测）
 │   ├── index.js         # 宿主半侧（DSH 适配层）
 │   └── client.js        # 浏览器半侧（预构建，直接装载）
-└── test/core.test.js    # node --test，10 个用例
+└── test/core.test.js    # node --test，16 个用例
 ```
 
 **宿主半侧**提供 `leadSessionDelete` 服务，用 `ctx.typert.register({ face: 'host', invocations })`
-声明远程方法 `deleteSession(sessionId)`；浏览器侧用 `remote.$mount({ package, descriptors })`
-挂载后调用。
+声明两个远程方法：`deleteSession(sessionId)` 与 `listKnown()`。浏览器侧用
+`remote.$mount({ package, descriptors })` 挂载后调用。
+
+`listKnown()` 返回宿主此刻确实存在的会话全集（登记表 ∪ 内存 ∪ 磁盘目录）。客户端拿
+**补集**去摘残留行——只有宿主哪儿都找不到的行才会被清掉。这个判据经过两次修正：
+0.2.2 用「不在登记表里」，会误伤磁盘上真实存在但未登记的会话（旧目录、子代理会话），
+看起来像"凭空消失"；0.2.4 又漏声明 descriptor，导致 `installMethods` 没装这个方法，
+`?.()` 永远短路、清扫一次都没执行过。
 
 **浏览器半侧**用 `ctx.contextMenus.register({ target: 'session', order: 400 })` 追加一条
 `danger` 项，确认框经 `shell.overlay` 插槽渲染，纯 `React.createElement`，不依赖内部 UI 组件。
