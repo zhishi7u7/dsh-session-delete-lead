@@ -65,19 +65,23 @@ gh repo edit zhishi7u7/dsh-session-delete-lead --add-topic dsh-plugin --add-topi
 npm publish --access public
 ```
 
-## 投稿到 awesome-dsh-plugin 精选列表
+## 已收录于 awesome-dsh-plugin 精选列表
 
-上一步的 `dsh-plugin` topic 只让市场**能扫到**这个仓库。想让条目进
+上一步的 `dsh-plugin` topic 只让市场**能扫到**这个仓库；进
 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 列表
-（以及它发布的 `dsh-plugin-catalog` 目录），还要单独提一个 PR。
+（以及它发布的 `dsh-plugin-catalog` 目录）需要另外提 PR，这一步已经完成。
 
-投稿文件已经准备好，见 [`awesome-submission/`](awesome-submission/)：
+| 项 | 值 |
+| --- | --- |
+| PR | [#20514](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/20514)（已合并） |
+| 合并时间 | 2026-12-03 16:34 UTC / 北京 2026-12-04 00:34 |
+| 条目 | `data/plugins/zhishi7u7__dsh-session-delete-lead.yml` |
+| 分类 | `session` |
 
-- `zhishi7u7__dsh-session-delete-lead.yml` —— 条目本体
-- `README.md` —— 提交流程、预填链接、CI 检查项、评审关注点
+条目文件与后续维护说明见 [`awesome-submission/`](awesome-submission/)。
 
-一条 PR 只放这一个文件，不改别人的条目，也不手工编辑 README（两个 README 由
-`data/plugins/*.yml` 自动生成）。
+**以后再改描述**：改自己的那个 yml 并提 PR，**不要**手工编辑两个 README——它们由
+`data/plugins/*.yml` 自动生成，手改会与别人的改动相撞。
 
 ## 常见问题
 
