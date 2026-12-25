@@ -11,6 +11,7 @@ import {
   isTombstoned,
   listSessionDirs,
   parseSessionId,
+  projectWorkspaces,
   projectionRecordPath,
   pruneLegacyProjection,
   pruneRegistryId,
@@ -234,4 +235,19 @@ test('sweepTombstones 忽略非法 id，不会去删任意路径', async () => {
     const { swept } = await sweepTombstones(home)
     assert.deepEqual(swept, [], '非 session-<uuid> 形状的键必须被跳过')
   } finally { await rm(home, { recursive: true, force: true }) }
+})
+
+test('projectWorkspaces 把工作区登记表投影成纯 JSON 并 tolerate 读头失败', () => {
+  const result = projectWorkspaces([{
+    id: 'w1', title: '工作区一', path: '/tmp/w1', sessionIds: [SID, OTHER],
+    getSessionHeaders: () => [{ id: SID, createdAt: 1234 }],
+  }, {
+    id: 'w2', title: '工作区二', path: '/tmp/w2', sessionIds: [],
+    getSessionHeaders: () => { throw new Error('boom') },
+  }])
+  assert.deepEqual(result, [{
+    id: 'w1', title: '工作区一', path: '/tmp/w1', sessionIds: [SID, OTHER], createdAt: { [SID]: 1234 },
+  }, {
+    id: 'w2', title: '工作区二', path: '/tmp/w2', sessionIds: [], createdAt: {},
+  }])
 })

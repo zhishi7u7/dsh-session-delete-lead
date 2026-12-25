@@ -7,6 +7,10 @@
 右键任意会话  →  删除对话  →  永久删除
 ```
 
+也可在 **设置 → 批量删除对话** 里按工作区勾选多条对话一次清理：
+
+![设置页批量删除对话](docs/screenshots/batch-delete-settings.png)
+
 ---
 
 ## 为什么需要它
@@ -125,6 +129,15 @@ cp lib/*.js "$DEST/lib/"
 
 3. 点「永久删除」→ 成功后窗口关闭，**那一行当场从侧栏消失**，重启也不会回来。
 
+### 按工作区批量删除（设置页）
+
+设置 → **批量删除对话**：先选工作区，再勾选要删的对话，点「全选」可一次选完，
+「永久删除选中的对话」后需要二次确认，随后逐条走同一套删除流程（墓碑、摘内存、
+删正文与缓存、清登记），并显示进度与失败原因。运行中的对话会置灰跳过。
+
+工作区与对话列表来自宿主的 `workspaceRegistry`，显示标题优先取客户端会话镜像，
+没有标题时回落到创建时间；只删会话记录，不动工作区里的任何文件。
+
 ## 安全边界
 
 - **运行中的会话禁止删除**：删之前先问 `workspace/session-activity`（与归档同一个瀑布），
@@ -188,11 +201,11 @@ dsh-session-delete-lead/
 │   ├── core.js          # 删除引擎（纯 Node，可单测）
 │   ├── index.js         # 宿主半侧（DSH 适配层）
 │   └── client.js        # 浏览器半侧（预构建，直接装载）
-└── test/core.test.js    # node --test，16 个用例
+└── test/core.test.js    # node --test，17 个用例
 ```
 
 **宿主半侧**提供 `leadSessionDelete` 服务，用 `ctx.typert.register({ face: 'host', invocations })`
-声明两个远程方法：`deleteSession(sessionId)` 与 `listKnown()`。浏览器侧用
+声明三个远程方法：`deleteSession(sessionId)`、`listKnown()` 与 `listWorkspaces()`。浏览器侧用
 `remote.$mount({ package, descriptors })` 挂载后调用。
 
 `listKnown()` 返回宿主此刻确实存在的会话全集（登记表 ∪ 内存 ∪ 磁盘目录）。客户端拿
@@ -202,7 +215,8 @@ dsh-session-delete-lead/
 `?.()` 永远短路、清扫一次都没执行过。
 
 **浏览器半侧**用 `ctx.contextMenus.register({ target: 'session', order: 400 })` 追加一条
-`danger` 项，确认框经 `shell.overlay` 插槽渲染，纯 `React.createElement`，不依赖内部 UI 组件。
+`danger` 项，确认框经 `shell.overlay` 插槽渲染；批量删除页注册到 `settings.section`，
+纯 `React.createElement`，不依赖内部 UI 组件。
 
 ### 为什么最后必须摘掉侧栏那一行
 
