@@ -1,0 +1,30 @@
+# dsh-session-delete-lead
+
+> 给 DeepSeek Harness（DSH）侧栏的每个会话加一个「删除对话」按钮，执行的是**真正删除**：清掉日志目录、投影缓存与工作区登记项，并写一条墓碑记录，使宿主重启后不会把被删会话写回来。明确区别于官方自带的「归档」。
+> Permanently deletes a DSH session (logs, projection cache, workspace registration) instead of archiving it.
+
+## 安装
+
+```sh
+dsh plugin --profile web add github:zhishi7u7/dsh-session-delete-lead
+```
+
+或 macOS 上运行仓库内的 `install-macos.sh`；`uninstall.sh` 卸载。
+
+## 能力
+
+- 侧栏会话右键菜单里的「删除对话」入口，逐条永久删除会话。
+- 设置页的**批量删除对话**：选择工作区、多选会话、二次确认后逐条删除，带全选/清空、进度、失败原因，运行中的会话自动跳过。
+- 删除复用与单条删除相同的护栏：写墓碑、阻止宿主把被删会话写回。
+
+## 依赖
+
+- DSH 宿主（`@deepseek-ai/dsh-client-ui-context-menu` 等 client 注入）。
+- Node ^22.19.0 或 >= 24.0.0。
+
+## 文档
+
+- README：https://github.com/zhishi7u7/dsh-session-delete-lead#readme
+- 更新日志：https://github.com/zhishi7u7/dsh-session-delete-lead/blob/main/CHANGELOG.md
+- 发布说明：https://github.com/zhishi7u7/dsh-session-delete-lead/blob/main/PUBLISHING.md
+- 作者的其他项目索引：https://zhishi7u7.github.io/llms.txt

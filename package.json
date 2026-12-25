@@ -23,7 +23,8 @@
     "install-macos.sh",
     "uninstall.sh",
     "CHANGELOG.md",
-    "PUBLISHING.md"
+    "PUBLISHING.md",
+    "llms.txt"
   ],
   "scripts": {
     "test": "node --test test/core.test.js"
